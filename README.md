@@ -97,7 +97,7 @@ Fixes count mask additions and deletions. Boundary review and ripeness grading r
 
 The estimate averages **16.7 edits per photo** to reproduce these labels. In IMG_1122, SAM matched all 20 labels and proposed 49 more masks. Some cover visible tomatoes in the upper right and below the main bunch that have no reference. A labeler should inspect extras before deleting them. Deleting a proposal and drawing a new mask take different amounts of time, so these results cannot establish time saved.
 
-Open the [interactive mask review](results/sam/review.html) locally and toggle **Hide matches** to see only proposed fixes. [Per-photo results](results/sam/results.json), [pre-labels](results/sam/prelabels.json) and [reference polygons](results/sam/reference.json) let the tests replay the comparison without gated weights. For a new inference run, [request access from Meta](https://huggingface.co/facebook/sam3) and follow the [Day 3 steps](docs/edge.md).
+Open the [interactive mask review](results/sam/review.html) locally and toggle **Hide matches** to see only proposed fixes. [Per-photo results](results/sam/results.json), [pre-labels](results/sam/prelabels.json) and [reference polygons](results/sam/reference.json) let the tests replay the comparison without gated weights. For a new inference run, [request access from Meta](https://huggingface.co/facebook/sam3) and follow the [SAM 3 setup instructions](docs/edge.md).
 
 ### CPU speed versus count error
 
@@ -129,7 +129,7 @@ The 640 px output produced 1,838 detections. A local PostgreSQL 17.12 check retu
 >
 > **Bloque 3 simulado, todas las fechas.** El modelo detectó 651 tomates en 53 fotos (104 maduros, 87 semimaduros, 460 verdes). Proporción de maduros · 104/651 (16.0%).
 
-### Day 1 · Data and transfer learning
+### Prepare the data and train YOLO
 
 **Colab.** Run `python -m ripecount.bundle` locally. Upload [RipeCount.ipynb](notebooks/RipeCount.ipynb) to Colab, select a GPU runtime, and provide `ripecount-source.zip` when prompted. The notebook downloads the dataset and returns the trained checkpoints and evaluation files as ZIPs. Extract the final archive at the project root. GPU availability varies.
 
@@ -163,7 +163,7 @@ These are the logged epoch 10 **validation** metrics for the local RTX 4060 Lapt
 | [YOLO11n-seg](results/nano.csv) | 0.798 | 0.637 | 0.789 | 0.590 |
 | [YOLO11s-seg](results/small.csv) | 0.836 | 0.688 | 0.826 | 0.640 |
 
-### Day 2 · Evaluate and inspect
+### Evaluate counts and inspect failures
 
 ```powershell
 python -m ripecount.evaluate
@@ -176,7 +176,7 @@ The nano baseline uses 512 px at confidence 0.25. The 512 px validation sweep al
 
 The local evaluation directory contains full baseline and selected predictions, including scores, boxes and mask contours. For a smaller repository, the reference and baseline files under `results/` omit contours. `ripecount.predict` accepts a local JPEG, PNG or WebP and writes an annotated photo and JSON under `runs/photos`. [GitHub Actions](.github/workflows/tests.yml) runs the tests on push and pull request. A lightweight test environment only needs Pillow, NumPy and pycocotools.
 
-### Day 3 · Pre-labels and export
+### Generate SAM 3 pre-labels and export ONNX models
 
 ```powershell
 python -m ripecount.train --variant small
@@ -189,7 +189,7 @@ python -m ripecount.report
 
 Each CPU export uses static FP32 ONNX, batch one. The [benchmark protocol](docs/edge.md) fixes model sizes and resolutions in advance. Report all four configurations. Choose a deployment operating point on separate validation data and measure on the actual phone. `runs/report.md` collects the latest measured tables.
 
-### Day 4 · PostgreSQL and a bilingual assistant
+### Query PostgreSQL in English and Spanish
 
 [Set up Docker and Gemini](docs/analytics.md). The loader assigns **simulated** blocks 1–3 and June 1–5, 2026 to test photos. `images` retains photos with zero predictions. `detections` stores each instance. The `block_daily` view groups counts by block, date and grade. A block-day with at least one detection triggers an illustrative alert at 60% ripe.
 

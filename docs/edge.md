@@ -1,4 +1,4 @@
-# Day 3 · Pre-labels and CPU speed
+# SAM 3 pre-labels and ONNX CPU benchmarks
 
 ## Would the pre-labels help a grader?
 

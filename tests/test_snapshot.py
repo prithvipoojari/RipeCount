@@ -29,6 +29,20 @@ class PublishedRunTests(unittest.TestCase):
             self.assertEqual(filter_scores(predictions, selection[threshold]), predictions)
             self.assertEqual(evaluate(truth, predictions), expected[setting])
 
+    def test_photo_errors_and_net_shortfall_in_readme(self):
+        truth = read(ROOT / "reference.json")
+        readme = (ROOT.parent / "README.md").read_text(encoding="utf-8")
+        for setting, over, under in (("baseline", 193, 262), ("improved", 102, 260)):
+            with self.subTest(setting=setting):
+                predictions = read(ROOT / f"{setting}.json")
+                differences = [len(predictions[k]) - len(labels) for k, labels in truth.items()]
+                self.assertEqual(sum(d for d in differences if d > 0), over)
+                self.assertEqual(sum(-d for d in differences if d < 0), under)
+                counts = evaluate(truth, predictions)["counts"]["overall"]
+                self.assertAlmostEqual(counts["mae"], (over + under) / 161)
+                self.assertAlmostEqual(counts["bias_pct"], 100 * (over - under) / 1996)
+                self.assertIn(f"{over} + {under} = {over + under} | {under} − {over} = {under - over}", readme)
+
     def test_markdown_and_gallery_are_from_the_same_run(self):
         metrics = read(ROOT / "metrics.json")
         report = tables(read(ROOT / "selection.json"), metrics)

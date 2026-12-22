@@ -30,6 +30,15 @@ class MatchingTests(unittest.TestCase):
         # Greedily keeping the first pair at 0.90 would lose the second fruit.
         self.assertEqual(match_iou([[0.90, 0.8], [0.65, 0.25]]), [(0, 1), (1, 0)])
 
+    def test_overlapping_fruit_match_once_even_when_grades_disagree(self):
+        # The middle prediction can match either fruit. The left one can only match the first.
+        truth = {"cluster": [fruit(0, 3), fruit(2, 7)]}
+        guesses = {"cluster": [fruit(0, 4), fruit(2, 0)]}
+        result = evaluate(truth, guesses)
+        self.assertEqual((result["matches"], result["missed"], result["extra"]), (2, 0, 0))
+        self.assertEqual(result["confusion"], [[0, 0, 1], [0, 0, 0], [1, 0, 0]])
+        self.assertEqual(result["counts"]["overall"]["mae"], 0)
+
     def test_invalid_inputs(self):
         for box in ([0, 0, 1], [0, 1, 2, 1], [10, 0, 0, 10], [0, 0, float("inf"), 1]):
             with self.subTest(box=box), self.assertRaises(ValueError):

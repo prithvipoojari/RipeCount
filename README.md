@@ -8,7 +8,7 @@
 |---|---|
 | <img src="results/IMG_1224.jpg" width="310" alt="Five tomatoes on the vine"> | <img src="results/IMG_1224-overlay.jpg" width="310" alt="Five segmented tomatoes with grades and scores"> |
 
-This is a successful example selected to show all three grades. See the [largest error](#failure-gallery) for a dense cluster the same model undercounted. In a [local comparison with Qwen3-VL](#can-a-local-vision-language-model-replace-the-detector), YOLO averaged 2.25 counting errors per photo versus Qwen’s 4.09.
+This example shows all three grades. See the [largest error](#failure-gallery) for a dense cluster the same model undercounted. In a [laptop comparison](#yolo11n-seg-and-qwen3-vl-4b-on-an-8-gb-laptop-gpu), the average count was off by 2.25 tomatoes per photo with YOLO and 4.09 with Qwen3-VL 4B.
 
 ## From photo to grower answer
 
@@ -36,7 +36,14 @@ flowchart TD
 
 ## What the model got right and wrong
 
-**Mean absolute count error fell by 20.4%, while total undercount grew from 3.46% to 7.92%.** Increasing the input from 512 to 640 px and selecting confidence on validation reduced the sum of per-photo overcounts from 193 to 102. The sum of undercounts barely changed, from 262 to 260. The baseline’s overcounts had hidden some of its missed fruit in the aggregate.
+**Mean absolute count error fell by 20.4%, while total undercount grew from 3.46% to 7.92%.** An extra tomato in one photo can offset a missing tomato in another when counting the whole set. Both mistakes still count toward per-photo error.
+
+| Setting | Sum of overcounts | Sum of undercounts | Absolute errors summed across photos | Shortfall across the full set |
+|---|---:|---:|---:|---:|
+| 512 px, confidence 0.25 | 193 | 262 | 193 + 262 = 455 | 262 − 193 = 69 |
+| 640 px, confidence 0.35 | 102 | 260 | 102 + 260 = 362 | 260 − 102 = 158 |
+
+Dividing 455 and 362 by 161 photos gives **2.83 and 2.25 tomatoes per photo**. At 640 px with the new cutoff, overcounts fell by 91 while undercounts fell by just two. With fewer extras to offset the misses, the net shortfall grew from 69 to 158 of the 1,996 labeled tomatoes.
 
 The 640 px model counted exactly right in 52 of 161 photos. It agreed with 1,507 of 1,600 matched grades. **Half-ripe fruit were the hardest to grade** among matches. Of 270, the model called 24 unripe and 32 ripe. A grower using these counts for planning would need to check dense clusters and the middle grade.
 
@@ -74,9 +81,11 @@ Rows show reference grades. Columns show the model’s grade at the selected con
 - **Ripeness agreement** first pairs predictions and labels using box intersection over union (IoU) ≥ 0.50, regardless of grade. Each fruit can contribute once. Highest overlaps go first, with reassignment to recover additional pairs in clusters. The matching maximizes the number of valid pairs. A wrong grade stays in the confusion matrix. Cohen’s κ adjusts agreement for chance given the grade frequencies. Misses and extras are reported separately because κ only describes matched fruit.
 - **Masks** separate touching fruit and distinguish fruit pixels from surrounding leaves. YOLO training uses polygon masks. The grading comparison uses boxes so that imperfect mask edges do not directly decide the grade sample. SAM pre-label quality uses mask IoU.
 
-### Can a local vision-language model replace the detector?
+### YOLO11n-seg and Qwen3-VL 4B on an 8 GB laptop GPU
 
-All three methods ran on the same 161 photos on one RTX 4060 Laptop GPU. YOLO11n-seg was fine-tuned on LaboroTomato. Qwen3-VL 4B Instruct received the task description and images. The whole-photo pass located and graded tomatoes. The hybrid passed batches of up to nine numbered YOLO crops to Qwen and kept all 1,838 boxes fixed.
+**On this RTX 4060 Laptop GPU with 8 GB of VRAM, fine-tuned YOLO11n-seg had lower per-photo count error and lower median latency than the quantized Qwen3-VL 4B Instruct model.** This result covers one small local model, one prompt setup and 161 LaboroTomato photos. Gemini and other hosted multimodal models were never tested. Their accuracy, latency and cost on these photos remain open questions.
+
+YOLO11n-seg was fine-tuned on LaboroTomato. Qwen received the task description and images without task-specific training. The whole-photo pass located and graded tomatoes. The hybrid passed batches of up to nine numbered YOLO crops to Qwen and kept all 1,838 boxes fixed.
 
 | Method | Count | Count MAE | Correct grades / matches | Agreement | Cohen's kappa | Median (ms) | p95 (ms) | Peak (MiB) |
 |---|---:|---:|---:|---:|---:|---:|---:|---:|

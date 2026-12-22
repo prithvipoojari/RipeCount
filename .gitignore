@@ -8,6 +8,8 @@ __pycache__/
 .env
 .env.*
 !.env.example
+/docs/resume.md
+/docs/interview.md
 data/
 runs/
 *.pt

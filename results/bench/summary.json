@@ -1,0 +1,199 @@
+{
+  "yolo": {
+    "counts": {
+      "overall": {
+        "actual": 1996,
+        "predicted": 1838,
+        "mae": 2.248447204968944,
+        "bias_pct": -7.915831663326653,
+        "percent_error": 7.915831663326653
+      },
+      "unripe": {
+        "actual": 1316,
+        "predicted": 1236,
+        "mae": 1.7515527950310559,
+        "bias_pct": -6.079027355623101,
+        "percent_error": 6.079027355623101
+      },
+      "half-ripe": {
+        "actual": 339,
+        "predicted": 274,
+        "mae": 0.8633540372670807,
+        "bias_pct": -19.174041297935105,
+        "percent_error": 19.174041297935105
+      },
+      "ripe": {
+        "actual": 341,
+        "predicted": 328,
+        "mae": 0.7639751552795031,
+        "bias_pct": -3.812316715542522,
+        "percent_error": 3.812316715542522
+      }
+    },
+    "images": 161,
+    "matches": 1600,
+    "missed": 396,
+    "extra": 238,
+    "confusion": [
+      [
+        1039,
+        8,
+        1
+      ],
+      [
+        24,
+        214,
+        32
+      ],
+      [
+        1,
+        27,
+        254
+      ]
+    ],
+    "kappa": 0.8852528293505989,
+    "precision": 0.8705114254624592,
+    "recall": 0.8016032064128257,
+    "correct": 1507,
+    "agreement": 0.941875,
+    "median_ms": 38.84390000166604,
+    "p95_ms": 53.69249999785097,
+    "peak_mib": 1684.22265625,
+    "issue_images": 0
+  },
+  "qwen": {
+    "counts": {
+      "overall": {
+        "actual": 1996,
+        "predicted": 2134,
+        "mae": 4.086956521739131,
+        "bias_pct": 6.913827655310621,
+        "percent_error": 6.913827655310621
+      },
+      "unripe": {
+        "actual": 1316,
+        "predicted": 1586,
+        "mae": 4.099378881987578,
+        "bias_pct": 20.51671732522796,
+        "percent_error": 20.51671732522796
+      },
+      "half-ripe": {
+        "actual": 339,
+        "predicted": 103,
+        "mae": 1.763975155279503,
+        "bias_pct": -69.6165191740413,
+        "percent_error": 69.6165191740413
+      },
+      "ripe": {
+        "actual": 341,
+        "predicted": 445,
+        "mae": 1.5527950310559007,
+        "bias_pct": 30.498533724340177,
+        "percent_error": 30.498533724340177
+      }
+    },
+    "images": 161,
+    "matches": 1415,
+    "missed": 581,
+    "extra": 719,
+    "confusion": [
+      [
+        803,
+        16,
+        40
+      ],
+      [
+        83,
+        59,
+        133
+      ],
+      [
+        49,
+        17,
+        215
+      ]
+    ],
+    "kappa": 0.5508071514709805,
+    "precision": 0.6630740393626992,
+    "recall": 0.7089178356713427,
+    "correct": 1077,
+    "agreement": 0.76113074204947,
+    "median_ms": 3138.2100000009814,
+    "p95_ms": 14482.471000002988,
+    "peak_mib": 5565.19140625,
+    "issue_images": 11
+  },
+  "hybrid": {
+    "counts": {
+      "overall": {
+        "actual": 1996,
+        "predicted": 1838,
+        "mae": 2.248447204968944,
+        "bias_pct": -7.915831663326653,
+        "percent_error": 7.915831663326653
+      },
+      "unripe": {
+        "actual": 1316,
+        "predicted": 1215,
+        "mae": 1.8322981366459627,
+        "bias_pct": -7.674772036474164,
+        "percent_error": 7.674772036474164
+      },
+      "half-ripe": {
+        "actual": 339,
+        "predicted": 184,
+        "mae": 1.236024844720497,
+        "bias_pct": -45.72271386430678,
+        "percent_error": 45.72271386430678
+      },
+      "ripe": {
+        "actual": 341,
+        "predicted": 439,
+        "mae": 1.15527950310559,
+        "bias_pct": 28.73900293255132,
+        "percent_error": 28.73900293255132
+      }
+    },
+    "images": 161,
+    "matches": 1600,
+    "missed": 396,
+    "extra": 238,
+    "confusion": [
+      [
+        1008,
+        21,
+        19
+      ],
+      [
+        26,
+        125,
+        119
+      ],
+      [
+        1,
+        25,
+        256
+      ]
+    ],
+    "kappa": 0.7438624869313725,
+    "precision": 0.8705114254624592,
+    "recall": 0.8016032064128257,
+    "correct": 1389,
+    "agreement": 0.868125,
+    "median_ms": 1174.9540999990131,
+    "p95_ms": 4512.615499999811,
+    "peak_mib": 5457.63671875,
+    "issue_images": 0,
+    "paired_grades": {
+      "both_correct": 1345,
+      "both_wrong": 49,
+      "fixed_by_qwen": 44,
+      "broken_by_qwen": 162
+    },
+    "review": {
+      "all_disagreements": 261,
+      "matched_disagreements": 213,
+      "both_wrong_on_disagreement": 7
+    }
+  }
+}

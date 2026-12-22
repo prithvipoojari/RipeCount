@@ -2,13 +2,13 @@
 
 **How far off would a tomato count be, and would the grader agree about which fruit are ripe?** RipeCount draws an instance mask for each visible tomato, assigns one of three ripeness grades and measures both errors against LaboroTomato annotations. The project treats those annotations as proxies for hand counts and expert grades.
 
-[Labeling guide](docs/labeling.md) · [Failure review](results/gallery/README.md) · [Colab notebook](notebooks/RipeCount.ipynb) · [Experiment log](docs/log.md)
+[Local Qwen setup](docs/local.md) · [Labeling guide](docs/labeling.md) · [Failure review](results/gallery/README.md) · [Colab notebook](notebooks/RipeCount.ipynb) · [Experiment log](docs/log.md)
 
 | Test image · IMG_1224 | Predicted masks · 2 unripe, 1 half-ripe, 2 ripe |
 |---|---|
 | <img src="results/IMG_1224.jpg" width="310" alt="Five tomatoes on the vine"> | <img src="results/IMG_1224-overlay.jpg" width="310" alt="Five segmented tomatoes with grades and scores"> |
 
-This is a successful example selected to show all three grades. See the [largest error](#failure-gallery) for a dense cluster the same model undercounted.
+This is a successful example selected to show all three grades. See the [largest error](#failure-gallery) for a dense cluster the same model undercounted. In a [local comparison with Qwen3-VL](#can-a-local-vision-language-model-replace-the-detector), YOLO averaged 2.25 counting errors per photo versus Qwen’s 4.09.
 
 ## From photo to grower answer
 
@@ -24,9 +24,14 @@ flowchart TD
     E --> I[Simulated blocks and dates]
     I --> J[(PostgreSQL)]
     J --> K[Read-only counts and alert queries]
-    L[English or Spanish question] --> M[Gemini selects tool and filters]
+    L[English or Spanish question] --> M[Local Qwen3 or built-in parser selects tool and filters]
     M --> K
     K --> N[Answer with counts and scope]
+    B --> O[Qwen3-VL on whole photos]
+    E --> P[Qwen3-VL on each detected tomato]
+    E --> Q[Compare counts, grades, latency and GPU memory]
+    O --> Q
+    P --> Q
 ```
 
 ## What the model got right and wrong
@@ -68,6 +73,32 @@ Rows show reference grades. Columns show the model’s grade at the selected con
 - **Count MAE** averages the absolute difference in each photo, including photos with zero predictions. **Total error** is 100 × |sum of predictions − sum of labels| / sum of labels. An undercount can cancel an overcount in the total. The JSON also gives signed bias. A zero denominator is undefined.
 - **Ripeness agreement** first pairs predictions and labels using box intersection over union (IoU) ≥ 0.50, regardless of grade. Each fruit can contribute once. Highest overlaps go first, with reassignment to recover additional pairs in clusters. The matching maximizes the number of valid pairs. A wrong grade stays in the confusion matrix. Cohen’s κ adjusts agreement for chance given the grade frequencies. Misses and extras are reported separately because κ only describes matched fruit.
 - **Masks** separate touching fruit and distinguish fruit pixels from surrounding leaves. YOLO training uses polygon masks. The grading comparison uses boxes so that imperfect mask edges do not directly decide the grade sample. SAM pre-label quality uses mask IoU.
+
+### Can a local vision-language model replace the detector?
+
+All three methods ran on the same 161 photos on one RTX 4060 Laptop GPU. YOLO11n-seg was fine-tuned on LaboroTomato. Qwen3-VL 4B Instruct received the task description and images. The whole-photo pass located and graded tomatoes. The hybrid passed batches of up to nine numbered YOLO crops to Qwen and kept all 1,838 boxes fixed.
+
+| Method | Count | Count MAE | Correct grades / matches | Agreement | Cohen's kappa | Median (ms) | p95 (ms) | Peak (MiB) |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|
+| YOLO11n-seg | 1,838 | 2.248 | 1,507 / 1,600 | 94.2% | 0.885 | 38.8 | 53.7 | 1,684 |
+| Qwen3-VL 4B | 2,134 | 4.087 | 1,077 / 1,415 | 76.1% | 0.551 | 3,138.2 | 14,482.5 | 5,565 |
+| YOLO + Qwen crops | 1,838 | 2.248 | 1,389 / 1,600 | 86.8% | 0.744 | 1,175.0 | 4,512.6 | 5,458 |
+
+**Localization.** YOLO matched 1,600 of 1,996 labels and whole-photo Qwen matched 1,415. Qwen was closer on the dataset total (+6.91% versus −7.92%) but averaged 4.087 errors per photo, compared with 2.248 for YOLO. The graders saw different matched samples. Qwen hit the token limit on four photos, repeated detections until stopped on four and produced duplicate boxes on three others. The scorer kept all 161 photos and counted valid, distinct boxes.
+
+**Grading the same fruit.** Among the 1,600 matches, Qwen corrected 44 YOLO mistakes and changed 162 correct grades to wrong ones. It called 119 of the 270 half-ripe tomatoes ripe. YOLO made that error 32 times. Every crop returned a valid grade. The hybrid cannot improve total counts because it reuses the same boxes.
+
+For example, all three methods located the five tomatoes in [IMG_1224](results/IMG_1224.jpg). Whole-photo Qwen called the half-ripe tomato ripe. Both YOLO and the crop grader agreed with its label.
+
+**Could a third grader help?** The local models disagreed on 261 of 1,838 crops (14.2%). Of the 213 disagreements with matched labels, YOLO was right on 162, Qwen on 44 and neither on 7. One follow-up would send only disagreements to an independent reviewer, choose a decision rule on validation and measure its accuracy, cost and latency on new photos. No cloud model was used here.
+
+Timings start with a decoded photo after warmup. The hybrid sums separately measured detector and crop times per photo. Its peak is the higher of those two runs. GPU memory includes other processes. Read the [measurement details and limitations](docs/local.md) or [inspect the per-photo predictions](results/bench). The comparison applies to this prompt, model, dataset and laptop.
+
+Replay the table without running any models.
+
+```powershell
+python -m ripecount.compare --bench results/bench --out replay.json
+```
 
 ### Failure gallery
 
@@ -191,18 +222,18 @@ Each CPU export uses static FP32 ONNX, batch one. The [benchmark protocol](docs/
 
 ### Query PostgreSQL in English and Spanish
 
-[Set up Docker and Gemini](docs/analytics.md). The loader assigns **simulated** blocks 1–3 and June 1–5, 2026 to test photos. `images` retains photos with zero predictions. `detections` stores each instance. The `block_daily` view groups counts by block, date and grade. A block-day with at least one detection triggers an illustrative alert at 60% ripe.
+[Set up PostgreSQL and local Qwen](docs/analytics.md). The loader assigns **simulated** blocks 1–3 and June 1–5, 2026 to test photos. `images` retains photos with zero predictions. `detections` stores each instance. The `block_daily` view groups counts by block, date and grade. A block-day with at least one detection triggers an illustrative alert at 60% ripe.
 
 ```powershell
 # After creating .env with different local DB passwords
 docker compose up -d --wait
 python -m ripecount.warehouse results/improved.json
 python -m ripecount.assistant "Which blocks have alerts?"
-# Requires GEMINI_API_KEY
-python -m ripecount.assistant --gemini "¿Cuántos tomates maduros hay en el bloque 3?"
+# With Ollama running and qwen3:4b downloaded
+python -m ripecount.assistant --ollama "¿Cuántos tomates maduros hay en el bloque 3?"
 ```
 
-Gemini routes the question to one of two fixed read-only SQL tools or declines unsupported requests. Bound parameters supply the optional block and day. Local templates include the query scope and numbers. The database account can read the summary only. No photos or SQL results are sent to Gemini. The live Gemini API and Docker Compose stack have not been exercised here.
+With `--ollama`, local Qwen3 4B selects a counts query, an alerts query or a refusal. Python validates the plan, binds the filters to fixed SQL and formats the returned numbers. The database account can read only the summary view. The model receives the question and routing instructions. Photos, database credentials and query results stay out of its prompt. Omit the flag to use the built-in parser. Both paths work without a cloud key.
 
 ## Limitations
 

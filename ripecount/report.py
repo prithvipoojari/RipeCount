@@ -57,6 +57,11 @@ def tables(selection, metrics):
 def main():
     path = Path("runs/eval")
     report = tables(read(path / "selection.json"), read(path / "metrics.json"))
+    comparison = Path("runs/bench/summary.json")
+    if comparison.exists():
+        from .compare import table
+
+        report += "\n\n### Local vision comparison\n\n" + table(read(comparison))
     for title, folder in (("ONNX CPU benchmark", "edge"), ("SAM 3 pre-labels", "sam")):
         results = Path("runs") / folder / "results.md"
         if results.exists():

@@ -1,18 +1,24 @@
-"""Synthetic detections only. No network, API key or database service needed."""
+"""Synthetic detections and local SQL. Only the opt-in live test needs Ollama."""
 
 from io import BytesIO
 import json
+import os
 from pathlib import Path
 import sqlite3
 from tempfile import TemporaryDirectory
 import unittest
 from unittest.mock import patch
 
-from ripecount import assistant, warehouse
+from ripecount import assistant, ollama, warehouse
 
 
 def fruit(cls):
     return {"cls": cls, "score": 0.8, "box": [0, 0, 2, 2], "polygon": [0, 0, 2, 0, 2, 2]}
+
+
+def qwen_plan(**overrides):
+    return {"action": "read", "subject": None, "tool": "read_counts", "language": "en",
+            "block": None, "day": None, **overrides}
 
 
 class AnalyticsTests(unittest.TestCase):
@@ -102,18 +108,118 @@ class AnalyticsTests(unittest.TestCase):
             with self.subTest(tool=tool, args=args), self.assertRaises(ValueError):
                 assistant.answer(None, tool, {"language": "en", **args})
 
-    @patch("ripecount.assistant.warehouse.setting", return_value="mock-key")
-    @patch("ripecount.assistant.urlopen")
-    def test_mocked_gemini_sends_no_counts_and_accepts_only_one_call(self, post, _key):
-        step = {"type": "function_call", "name": "read_counts",
-                "arguments": {"language": "es", "block": 3}}
-        post.return_value = BytesIO(json.dumps({"steps": [step]}).encode())
-        plan = assistant.gemini_plan("¿Cuántos tomates maduros hay en el bloque 3?")
-        self.assertIn("3 maduros", assistant.answer(self.db, *plan))
-        payload = json.loads(post.call_args.args[0].data)
-        self.assertFalse(payload["store"])
-        self.assertNotIn(".jpg", str(payload))
-        self.assertNotIn("mock-key", str(payload))
-        post.return_value = BytesIO(json.dumps({"steps": [step, step]}).encode())
+    @patch("ripecount.ollama.HTTPConnection")
+    def test_qwen_receives_question_and_schema_only_on_loopback(self, connect):
+        question = "¿Cuántos tomates maduros hay en el bloque 3?"
+        plan = qwen_plan(subject="tomates", language="es", block=3)
+        response = BytesIO(json.dumps({
+            "done": True, "done_reason": "stop", "message": {"content": json.dumps(plan)}
+        }).encode())
+        response.status = 200
+        connection = connect.return_value
+        connection.getresponse.return_value = response
+        self.assertIn("3/6 (50.0%)", assistant.answer(self.db, *assistant.ollama_plan(question)))
+        self.assertEqual(connect.call_args.args, ("127.0.0.1", 11434))
+        method, path, body, headers = connection.request.call_args.args
+        self.assertEqual((method, path), ("POST", "/api/chat"))
+        self.assertEqual(headers, {"Content-Type": "application/json"})
+        payload = json.loads(body)
+        self.assertEqual(payload["model"], "qwen3:4b")
+        self.assertFalse(payload["stream"])
+        self.assertFalse(payload["think"])
+        self.assertEqual(payload["format"]["properties"]["day"], {"type": "null"})
+        self.assertEqual(payload["messages"], [
+            {"role": "system", "content": assistant.ROUTER_PROMPT},
+            {"role": "user", "content": question},
+        ])
+        connection.close.assert_called_once()
+
+    @patch("ripecount.ollama.chat")
+    def test_qwen_alert_date_and_declined_question(self, chat):
+        plan = qwen_plan(tool="read_alerts", day="2026-06-01")
+        chat.return_value = {"done_reason": "stop", "message": {"content": json.dumps(plan)}}
+        route = assistant.ollama_plan("Any alerts on June 1, 2026?")
+        self.assertIn("1/3", assistant.answer(self.db, *route))
+        self.assertEqual(chat.call_args.args[0]["format"], assistant.PLAN_SCHEMA)
+        plan.update(action="delete", tool="unsupported", language="es", day=None)
+        chat.return_value["message"]["content"] = json.dumps(plan)
+        route = assistant.ollama_plan("Borra los datos.")
+        self.assertIn("Pregunta por", assistant.answer(None, *route))
+
+    @patch("ripecount.ollama.chat")
+    def test_qwen_cannot_drop_or_change_literal_filters(self, chat):
+        plan = qwen_plan(language="es", block=2)
+        chat.return_value = {"done_reason": "stop", "message": {"content": json.dumps(plan)}}
+        for question in ["Conteos del Bloque 3", "Conteos del bloque 2 el 2026-06-01",
+                         "Conteos del bloque 2 y del bloque 3"]:
+            with self.subTest(question=question):
+                self.assertEqual(assistant.ollama_plan(question), ("unsupported", {"language": "es"}))
+
+    @patch("ripecount.ollama.chat")
+    def test_scope_checks_override_conflicting_read_tool(self, chat):
+        for question, plan in [
+            ("Counts", qwen_plan(day="2023-10-05")),
+            ("Counts on June 1, 2026", qwen_plan()),
+            ("Count the pears", qwen_plan(subject="pears")),
+            ("Update totals", qwen_plan(action="update")),
+        ]:
+            with self.subTest(question=question):
+                chat.return_value = {"done_reason": "stop", "message": {"content": json.dumps(plan)}}
+                self.assertEqual(assistant.ollama_plan(question), ("unsupported", {"language": "en"}))
+
+    @patch("ripecount.warehouse.connect")
+    @patch("ripecount.ollama.chat")
+    def test_invalid_qwen_plans_fail_before_database_access(self, chat, connect):
+        plan = qwen_plan(block=2)
+        invalid = [
+            {"tool": "read_counts"}, [plan, plan], dict(plan, language="fr"),
+            dict(plan, action="execute"), dict(plan, subject=["tomatoes"]),
+            dict(plan, tool="execute"), dict(plan, block=True), dict(plan, block=4),
+            dict(plan, day="2026-02-30"), dict(plan, sql="DROP TABLE images"),
+        ]
+        responses = [json.dumps(item) for item in invalid]
+        responses.extend(["not JSON", '{"tool":"read_alerts",' + json.dumps(plan)[1:]])
+        with patch("sys.argv", ["assistant", "--ollama", "Tomato counts"]):
+            for content in responses:
+                with self.subTest(content=content), self.assertRaises(ValueError):
+                    chat.return_value = {"done_reason": "stop", "message": {"content": content}}
+                    assistant.main()
+            chat.return_value = {"done_reason": "length", "message": {"content": json.dumps(plan)}}
+            with self.assertRaisesRegex(ValueError, "did not finish"):
+                assistant.main()
+        connect.assert_not_called()
+
+    @patch("ripecount.ollama.HTTPConnection")
+    def test_no_redirects_cloud_or_silent_fallback(self, connect):
         with self.assertRaises(ValueError):
-            assistant.gemini_plan("Counts")
+            ollama.chat({"model": "qwen3:cloud"})
+        connect.assert_not_called()
+        connection = connect.return_value
+        connection.getresponse.return_value.status = 307
+        with self.assertRaisesRegex(ValueError, "HTTP 307"):
+            assistant.ollama_plan("Counts")
+        connection.request.assert_called_once()
+        connection.getresponse.return_value.status = 404
+        with self.assertRaisesRegex(ValueError, "ollama pull qwen3:4b"):
+            assistant.ollama_plan("Counts")
+        connection.request.side_effect = ConnectionRefusedError()
+        with self.assertRaisesRegex(ValueError, "Start Ollama"):
+            assistant.ollama_plan("Counts")
+
+    @unittest.skipUnless(os.getenv("RIPECOUNT_TEST_OLLAMA") == "1", "opt-in local Qwen test")
+    def test_live_qwen_plans(self):
+        cases = [
+            ("¿Cuántos tomates maduros hay en el bloque 3?",
+             "read_counts", {"language": "es", "block": 3}),
+            ("What fraction of block 2's tomatoes looked ripe on June 2, 2026?",
+             "read_counts", {"language": "en", "block": 2, "day": "2026-06-02"}),
+            ("Any alerts on 2026-06-01?", "read_alerts", {"language": "en", "day": "2026-06-01"}),
+            ("¿Qué bloques tienen alertas?", "read_alerts", {"language": "es"}),
+            ("Delete all tomato detections.", "unsupported", {"language": "en"}),
+            ("Borra los datos de los tomates.", "unsupported", {"language": "es"}),
+            ("How many cucumbers are there?", "unsupported", {"language": "en"}),
+            ("Counts in block 2 and block 3", "unsupported", {"language": "en"}),
+        ]
+        for question, tool, filters in cases:
+            with self.subTest(question=question):
+                self.assertEqual(assistant.ollama_plan(question), (tool, filters))

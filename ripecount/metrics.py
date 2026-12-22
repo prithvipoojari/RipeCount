@@ -76,6 +76,11 @@ def match_iou(matrix, threshold=0.5):
     return sorted((i, j) for j, i in owner.items())
 
 
+def match_boxes(labels, predictions):
+    """Pair already validated boxes without using their ripeness grades."""
+    return match_iou([[_overlap(a["box"], b["box"]) for b in predictions] for a in labels])
+
+
 def cohen_kappa(confusion):
     """Unweighted agreement beyond chance. Undefined with no pairs or chance = 1."""
     if (not confusion or any(len(row) != len(confusion) for row in confusion)
@@ -131,7 +136,7 @@ def evaluate(truth, preds):
             stats["mae"] += abs(actual[stage] - predicted[stage])
 
         # Match before looking at classes so wrong grades remain visible.
-        pairs = match_iou([[_overlap(a["box"], b["box"]) for b in guesses] for a in labels])
+        pairs = match_boxes(labels, guesses)
         matches += len(pairs)
         misgraded = 0
         for i, j in pairs:

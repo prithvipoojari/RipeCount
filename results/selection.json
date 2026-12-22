@@ -1,0 +1,147 @@
+{
+  "weights_sha256": "5ed8cf6322a0ad2f6ddfe51a1f533fb620add5cac3e21b2d2ee50c5c0e01ca3e",
+  "manifest_sha256": "e99894adb21c38257f78d0de0d6c18faeaae4df7f96dcb867f42bd1ba6ccc6db",
+  "baseline_size": 512,
+  "baseline": 0.25,
+  "nms": {
+    "iou": 0.7,
+    "max_det": 300,
+    "agnostic_nms": true,
+    "rect": false
+  },
+  "baseline_best_threshold": 0.25,
+  "baseline_validation": [
+    {
+      "threshold": 0.05,
+      "mae": 9.69767441860465
+    },
+    {
+      "threshold": 0.1,
+      "mae": 4.883720930232558
+    },
+    {
+      "threshold": 0.15,
+      "mae": 3.434108527131783
+    },
+    {
+      "threshold": 0.2,
+      "mae": 2.86046511627907
+    },
+    {
+      "threshold": 0.25,
+      "mae": 2.705426356589147
+    },
+    {
+      "threshold": 0.3,
+      "mae": 2.7674418604651163
+    },
+    {
+      "threshold": 0.35,
+      "mae": 2.86046511627907
+    },
+    {
+      "threshold": 0.4,
+      "mae": 2.86046511627907
+    },
+    {
+      "threshold": 0.45,
+      "mae": 2.953488372093023
+    },
+    {
+      "threshold": 0.5,
+      "mae": 3.186046511627907
+    },
+    {
+      "threshold": 0.55,
+      "mae": 3.441860465116279
+    },
+    {
+      "threshold": 0.6,
+      "mae": 3.7906976744186047
+    },
+    {
+      "threshold": 0.65,
+      "mae": 4.170542635658915
+    },
+    {
+      "threshold": 0.7,
+      "mae": 4.666666666666667
+    },
+    {
+      "threshold": 0.75,
+      "mae": 5.232558139534884
+    },
+    {
+      "threshold": 0.8,
+      "mae": 6.162790697674419
+    }
+  ],
+  "size": 640,
+  "selected": 0.35,
+  "validation": [
+    {
+      "threshold": 0.05,
+      "mae": 10.271317829457365
+    },
+    {
+      "threshold": 0.1,
+      "mae": 5.589147286821706
+    },
+    {
+      "threshold": 0.15,
+      "mae": 3.697674418604651
+    },
+    {
+      "threshold": 0.2,
+      "mae": 2.75968992248062
+    },
+    {
+      "threshold": 0.25,
+      "mae": 2.3488372093023258
+    },
+    {
+      "threshold": 0.3,
+      "mae": 2.2093023255813953
+    },
+    {
+      "threshold": 0.35,
+      "mae": 2.108527131782946
+    },
+    {
+      "threshold": 0.4,
+      "mae": 2.2868217054263567
+    },
+    {
+      "threshold": 0.45,
+      "mae": 2.488372093023256
+    },
+    {
+      "threshold": 0.5,
+      "mae": 2.6666666666666665
+    },
+    {
+      "threshold": 0.55,
+      "mae": 2.883720930232558
+    },
+    {
+      "threshold": 0.6,
+      "mae": 3.255813953488372
+    },
+    {
+      "threshold": 0.65,
+      "mae": 3.8217054263565893
+    },
+    {
+      "threshold": 0.7,
+      "mae": 4.232558139534884
+    },
+    {
+      "threshold": 0.75,
+      "mae": 4.775193798449612
+    },
+    {
+      "threshold": 0.8,
+      "mae": 5.72093023255814
+    }
+  ]
+}

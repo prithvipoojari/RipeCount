@@ -1,0 +1,126 @@
+{
+  "prompt": "tomato",
+  "confidence": 0.25,
+  "size": 1008,
+  "mask_iou": 0.5,
+  "seed": 42,
+  "box_nms_iou": 0.7,
+  "weights_sha256": "9999e2341ceef5e136daa386eecb55cb414446a00ac2b55eb2dfd2f7c3cf8c9e",
+  "ultralytics": "8.4.252",
+  "torch": "2.14.1+cu130",
+  "dtype": "torch.float32",
+  "device": "cuda:0",
+  "summary": {
+    "images": 20,
+    "actual": 186,
+    "proposals": 504,
+    "matches": 178,
+    "precision": 0.3531746031746032,
+    "recall": 0.956989247311828,
+    "add": 8,
+    "delete": 326,
+    "fixes": 334
+  },
+  "per_image": {
+    "IMG_1255.jpg": {
+      "matches": 3,
+      "add": 0,
+      "delete": 0
+    },
+    "IMG_20191215_111133.jpg": {
+      "matches": 20,
+      "add": 2,
+      "delete": 11
+    },
+    "IMG_20191215_111407.jpg": {
+      "matches": 9,
+      "add": 1,
+      "delete": 9
+    },
+    "IMG_1155.jpg": {
+      "matches": 8,
+      "add": 1,
+      "delete": 38
+    },
+    "IMG_20191215_112445.jpg": {
+      "matches": 11,
+      "add": 0,
+      "delete": 9
+    },
+    "IMG_20191215_110951.jpg": {
+      "matches": 5,
+      "add": 1,
+      "delete": 15
+    },
+    "IMG_20191215_111937.jpg": {
+      "matches": 13,
+      "add": 0,
+      "delete": 14
+    },
+    "IMG_1025.jpg": {
+      "matches": 9,
+      "add": 0,
+      "delete": 13
+    },
+    "IMG_20191215_111951.jpg": {
+      "matches": 16,
+      "add": 0,
+      "delete": 46
+    },
+    "IMG_1279.jpg": {
+      "matches": 8,
+      "add": 0,
+      "delete": 41
+    },
+    "IMG_1122.jpg": {
+      "matches": 20,
+      "add": 0,
+      "delete": 49
+    },
+    "IMG_20191215_112403.jpg": {
+      "matches": 5,
+      "add": 1,
+      "delete": 5
+    },
+    "IMG_20191215_112614.jpg": {
+      "matches": 10,
+      "add": 1,
+      "delete": 5
+    },
+    "IMG_1048.jpg": {
+      "matches": 5,
+      "add": 0,
+      "delete": 29
+    },
+    "IMG_20191215_111318.jpg": {
+      "matches": 11,
+      "add": 0,
+      "delete": 14
+    },
+    "IMG_20191215_111626.jpg": {
+      "matches": 4,
+      "add": 0,
+      "delete": 1
+    },
+    "IMG_0983.jpg": {
+      "matches": 3,
+      "add": 1,
+      "delete": 7
+    },
+    "IMG_1046.jpg": {
+      "matches": 2,
+      "add": 0,
+      "delete": 9
+    },
+    "IMG_1222.jpg": {
+      "matches": 7,
+      "add": 0,
+      "delete": 10
+    },
+    "IMG_20191215_111725.jpg": {
+      "matches": 9,
+      "add": 0,
+      "delete": 1
+    }
+  }
+}

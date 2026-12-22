@@ -1,0 +1,46 @@
+name: RipeCount tests
+
+on: [push, pull_request]
+
+permissions:
+  contents: read
+
+jobs:
+  unit-tests:
+    runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        python-version: ["3.11", "3.12"]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: ${{ matrix.python-version }}
+      - name: Install CPU test dependencies
+        run: python -m pip install "pillow>=10.1" "pycocotools>=2.0.10" numpy
+      - name: Check metrics and pipeline
+        run: python -m unittest discover -s tests -v
+
+  postgres:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Start isolated PostgreSQL
+        run: |
+          python -m pip install "psycopg[binary]>=3.2,<4" "python-dotenv>=1,<2"
+          python -c "import secrets; open('.env','x').writelines(k+'='+secrets.token_hex(24)+'\n' for k in ('POSTGRES_PASSWORD','LOADER_PASSWORD','READER_PASSWORD'))"
+          docker compose up -d --wait
+      - name: Check a repeated load and compare both SQL backends
+        run: |
+          python -m ripecount.warehouse results/improved.json
+          python -m ripecount.warehouse results/improved.json
+          question="¿Cuántos tomates maduros hay en el bloque 3?"
+          python -m ripecount.assistant "$question" > postgres.txt
+          python -m ripecount.assistant --predictions results/improved.json "$question" > preview.txt
+          diff -u preview.txt postgres.txt
+      - name: Stop temporary PostgreSQL
+        if: always()
+        run: docker compose down

@@ -1,6 +1,6 @@
 # RipeCount
 
-**[Try the live demo](https://ripecount.foxypeace8192.chatgpt.site)** · [Browser demo source and setup](web/README.md) · [About me](#about-me)
+**[Try the live demo](https://ripecount.foxypeace8192.chatgpt.site)** · [Browser demo source and setup](web/README.md) · [Technologies used](#technologies-used) · [About me](#about-me)
 
 Choose one of five sample photos or open your own. Select a tomato to see its predicted grade and confidence, then download the annotated photo, CSV or JSON. The detector runs in your browser, so photos stay on your device. No sign-in or API key is required.
 
@@ -13,6 +13,16 @@ Choose one of five sample photos or open your own. Select a tomato to see its pr
 | <img src="results/IMG_1224.jpg" width="310" alt="Five tomatoes on the vine"> | <img src="results/IMG_1224-overlay.jpg" width="310" alt="Five segmented tomatoes with grades and scores"> |
 
 This example shows all three grades. See the [largest error](#failure-gallery) for a dense cluster the same model undercounted. In a [laptop comparison](#yolo11n-seg-and-qwen3-vl-4b-on-an-8-gb-laptop-gpu), the average count was off by 2.25 tomatoes per photo with YOLO and 4.09 with Qwen3-VL 4B.
+
+## Technologies used
+
+| Part of the project | Technologies | What they do |
+|---|---|---|
+| Tomato detection | Python, PyTorch, Ultralytics YOLO11n-seg and YOLO11s-seg | Train on LaboroTomato masks and predict a separate outline and ripeness grade for each visible tomato. |
+| Evaluation | NumPy, Pillow, pycocotools, SAM 3, Qwen3-VL 4B | Measure count errors and grade agreement, audit proposed masks, and compare YOLO with a local vision-language model. |
+| Browser demo | HTML, CSS, JavaScript, Web Workers, ONNX Runtime Web, WebAssembly | Run the exported YOLO11n-seg model on the visitor’s device and draw the results on a canvas. |
+| Grower queries | PostgreSQL, Docker Compose, Ollama, Qwen3 4B | Answer English and Spanish questions about simulated blocks using read-only SQL. The built-in parser also works without Ollama. |
+| Testing | Python unittest, Node.js, Playwright, GitHub Actions | Check the saved results, compare database answers and test the browser demo on desktop and mobile layouts. |
 
 ## From photo to grower answer
 

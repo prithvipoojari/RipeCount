@@ -1,6 +1,6 @@
 # RipeCount
 
-**[Try the live demo](https://ripecount.foxypeace8192.chatgpt.site)** · [Browser demo source and setup](web/README.md)
+**[Try the live demo](https://ripecount.foxypeace8192.chatgpt.site)** · [Browser demo source and setup](web/README.md) · [About me](#about-me)
 
 Choose one of five sample photos or open your own. Select a tomato to see its predicted grade and confidence, then download the annotated photo, CSV or JSON. The detector runs in your browser, so photos stay on your device. No sign-in or API key is required.
 
@@ -255,6 +255,12 @@ A single public farm dataset does not represent the range of growers’ phones, 
 ## What broke and what I did next
 
 The first validation sweep chose the baseline threshold, so I tested a larger input size with a validation-selected cutoff. It helped typical per-photo error but left a pronounced undercount in dense clusters. The next experiment would compare full-frame and tiled inference on validation and measure duplicate detections at tile boundaries. [The experiment log](docs/log.md) records setup issues, database checks and remaining access gates.
+
+## About me
+
+I’m **Prithvi Manjunath Poojari**, an MS in Computer Science student at Northeastern University. I work on computer vision and language model applications. In RipeCount, I explored whether a small vision-language model running on a laptop could improve [YOLO’s ripeness grades](#yolo11n-seg-and-qwen3-vl-4b-on-an-8-gb-laptop-gpu).
+
+[Portfolio](https://prithvipoojari.com/) · [LinkedIn](https://www.linkedin.com/in/prithvipoojari/) · [GitHub](https://github.com/prithvipoojari) · [Get in touch](https://prithvipoojari.com/#contact)
 
 ## Attribution
 

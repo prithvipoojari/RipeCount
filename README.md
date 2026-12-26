@@ -1,6 +1,6 @@
 # RipeCount
 
-**[Try the live demo](https://ripecount.foxypeace8192.chatgpt.site)** · [Browser demo source and setup](web/README.md) · [Technologies used](#technologies-used) · [About me](#about-me)
+**[Try the live demo](https://prithvipoojari.github.io/RipeCount/)** · [Browser demo source and setup](web/README.md) · [Technologies used](#technologies-used) · [About me](#about-me)
 
 Choose one of five sample photos or open your own. Select a tomato to see its predicted grade and confidence, then download the annotated photo, CSV or JSON. The detector runs in your browser, so photos stay on your device. No sign-in or API key is required.
 
@@ -274,4 +274,4 @@ I’m **Prithvi Manjunath Poojari**, an MS in Computer Science student at Northe
 
 ## Attribution
 
-[LaboroTomato](https://github.com/laboroai/LaboroTomato) © Laboro.AI Inc., 2020. The dataset, resized examples, adapted labels and annotated gallery are provided under [CC BY-NC-SA 4.0](https://creativecommons.org/licenses/by-nc-sa/4.0/). Changes include resizing, grade consolidation, a new train/validation split, coordinate conversion and overlays. This demonstration is for noncommercial use. Contact Laboro.AI for commercial use. The dataset creator does not endorse this project. See [Ultralytics licensing](https://www.ultralytics.com/license) for the model framework and [Meta’s model card](https://huggingface.co/facebook/sam3) for SAM 3 terms. Weights, secrets and the full archive are excluded from Git.
+[LaboroTomato](https://github.com/laboroai/LaboroTomato) © Laboro.AI Inc., 2020. The dataset, resized examples, adapted labels and annotated gallery are provided under [CC BY-NC-SA 4.0](https://creativecommons.org/licenses/by-nc-sa/4.0/). Changes include resizing, grade consolidation, a new train/validation split, coordinate conversion and overlays. This demonstration is for noncommercial use. Contact Laboro.AI for commercial use. The dataset creator does not endorse this project. See [Ultralytics licensing](https://www.ultralytics.com/license) for the model framework and [Meta’s model card](https://huggingface.co/facebook/sam3) for SAM 3 terms. The [GitHub Pages branch](https://github.com/prithvipoojari/RipeCount/tree/gh-pages) includes the exported ONNX model for browser inference. Training checkpoints, credentials and the full dataset stay out of Git.

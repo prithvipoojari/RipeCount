@@ -1,5 +1,9 @@
 # RipeCount
 
+**[Try the live demo](https://ripecount.foxypeace8192.chatgpt.site)** · [Browser demo source and setup](web/README.md)
+
+Choose one of five sample photos or open your own. Select a tomato to see its predicted grade and confidence, then download the annotated photo, CSV or JSON. The detector runs in your browser, so photos stay on your device. No sign-in or API key is required.
+
 **How far off would a tomato count be, and would the grader agree about which fruit are ripe?** RipeCount draws an instance mask for each visible tomato, assigns one of three ripeness grades and measures both errors against LaboroTomato annotations. The project treats those annotations as proxies for hand counts and expert grades.
 
 [Local Qwen setup](docs/local.md) · [Labeling guide](docs/labeling.md) · [Failure review](results/gallery/README.md) · [Colab notebook](notebooks/RipeCount.ipynb) · [Experiment log](docs/log.md)
